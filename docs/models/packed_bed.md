@@ -137,6 +137,8 @@ with a heat transfer oil at 180 °C. See {mod}`pytes.parameter_layers`.
   Nallusamy et al. (2007)
 - [Lumped capsule](../examples/lumped_capsule.ipynb)
 - [Validation](../examples/validation.ipynb), against Schumann's analytical solution
+- [Galerkin method in the capsules](../examples/galerkin_capsule.ipynb), an alternative
+  to finite volumes across the capsules (PyBaMM 26.12 or later)
 
 ## References
 
