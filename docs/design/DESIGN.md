@@ -568,6 +568,13 @@ chosen to stay readable with colour-vision deficiency:
   were reduced to balance their error against the other directions (sharp front 20 by 20,
   packed bed 40 by 40; mush unchanged). It moves to PyBaMM's finite volumes when they offer
   it.
+- **Capsule spatial method** (F-058, 2026-12-09; proposed, for the maintainer's review):
+  finite volumes stay the default in the packed bed's capsules. PyBaMM's
+  `SymmetricPolynomialGalerkin` (from 26.12) works there unchanged, conserving energy
+  exactly, and is an opt-in through `submesh_types` and `spatial_methods`, not a model
+  option: far cheaper for sensible capsules and for a PCM that melts over a range, no
+  gain for a sharp melting point. To revisit as an option or a default for sensible
+  capsules when the oldest supported PyBaMM has it.
 - Upstream items (2026-11-24, ahead of PyBaMM 26.11; tracked in #39):
   - `pybamm.upwind` inflow used the ghost node `2*T_bc - T_1` and could draw in fluid colder
     than the inlet (#5860, filed by the maintainer 2026-10-07): fixed in 26.11 (PR #5861);

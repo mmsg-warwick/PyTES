@@ -26,6 +26,7 @@ heat_transfer_coefficient
 composing_models
 validation
 advection_scheme
+galerkin_capsule
 plot_colours
 design_study
 ```
