@@ -1,6 +1,6 @@
 # Tests (CLAUDE.md): on Linux, every Python version PyBaMM supports, and on macOS and
-# Windows the oldest and newest, against the latest PyBaMM release (blocking); PyBaMM main
-# (non-blocking); pre-commit, coverage (all tests, slow ones included, uploaded to Codecov),
+# Windows the oldest and newest, against the latest PyBaMM release (blocking); the oldest
+# supported PyBaMM release (blocking); PyBaMM main (non-blocking); pre-commit, coverage (all tests, slow ones included, uploaded to Codecov),
 # the example notebooks and the documentation, on Linux.
 name: Tests
 
@@ -50,6 +50,28 @@ jobs:
       # compiled solvers (whose new releases add wheels for new Python versions)
       - run: uv sync --upgrade-package pybamm --upgrade-package pybammsolvers
       - run: uv run pytest
+
+  oldest-pybamm:
+    # The other end of the supported range (DESIGN D16, issue #8): the PyBaMM floor of
+    # pyproject.toml. With the jobs on the latest release, both paths of every shim in
+    # pytes.compat run on every pull request, and a new PyBaMM API cannot be used without
+    # raising the floor on purpose.
+    name: Oldest supported PyBaMM
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: astral-sh/setup-uv@v10.3.3
+        with:
+          # The newest Python that the oldest PyBaMM supports (26.9: below 3.15)
+          python-version: "3.14"
+      - run: uv sync
+      # The lowest release that the requirement in pyproject.toml allows (e.g.
+      # "pybamm>=26.9" gives 26.9.0.0), with the solvers that release asks for
+      - run: >-
+          uv pip install --resolution lowest-direct
+          "$(grep -om1 'pybamm>=[0-9.]*' pyproject.toml)"
+      - run: uv pip show pybamm pybammsolvers
+      - run: uv run --no-sync pytest
 
   coverage:
     name: Coverage (all tests, slow ones included)
