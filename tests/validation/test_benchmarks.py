@@ -66,8 +66,7 @@ def sensible_bed(storage_element="resolved"):
             "Capsule density [kg.m-3]": 1000,
             "Capsule specific heat capacity [J.kg-1.K-1]": 2000,
             "Heat transfer coefficient [W.m-2.K-1]": 300,
-        },
-        check_already_exists=False,
+        }
     )
     return base, model, parameter_values
 

@@ -62,8 +62,8 @@ SHIMS = {
             has_fix=reads_citation_files,
         ),
         # Resolution is the default from 26.11 (PR #6002), but resolves to unprocessed
-        # variables after parameter processing (not filed yet; draft in docs/upstream)
-        Shim("coupled", "pybamm-team/PyBaMM#6001, PR #6002"),
+        # variables after parameter processing (#6126, still in 26.12; PR #6127 is open)
+        Shim("coupled", "pybamm-team/PyBaMM#6001, PR #6002; #6126, PR #6127"),
         # No limited upwind scheme upstream yet (issue #7 here)
         Shim("advection", "pybamm-team/PyBaMM#3526, PR #3979"),
     ]

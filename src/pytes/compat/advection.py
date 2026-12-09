@@ -14,13 +14,16 @@ still conserved exactly.
 The inflow face comes from :func:`pybamm.upwind` itself, so it is ``T_in`` with or without
 the inflow fix of pybamm-team/PyBaMM#5860 (see :func:`pytes.compat.upwind_inlet_value`).
 
+The scheme uses only what every supported PyBaMM has: the CI job on the oldest supported
+release runs it there (its first run found a helper that PyBaMM added in 26.10).
+
 Remove when: PyBaMM's finite volumes offer a limited upwind scheme. Then select it in
 :func:`fluid_spatial_method`, checking that the inflow and outflow values are unchanged.
 """
 
 import numpy as np
 import pybamm
-from scipy.sparse import coo_matrix
+from scipy.sparse import coo_matrix, csr_matrix, eye, kron
 
 #: Boundary values on the flow path from the end cells (constant extrapolation, ignoring
 #: boundary conditions), as :func:`pytes.compat.upwind_inlet_value` needs
@@ -113,8 +116,10 @@ class LimitedFiniteVolume(pybamm.FiniteVolume):
         rows = np.arange(1, n)
 
         def matrix(columns, values):
-            sub = coo_matrix((values, (rows, columns)), shape=(n + 1, n + 1)).tocsr()
-            return pybamm.Matrix(self._block_diagonal(sub, repeats))
+            sub = coo_matrix((values, (rows, columns)), shape=(n + 1, n + 1))
+            # One copy per point of the other dimensions, built here and not with
+            # PyBaMM's private FiniteVolume._block_diagonal (only from 26.10)
+            return pybamm.Matrix(csr_matrix(kron(eye(repeats), sub)))
 
         # Backward and forward gradients at each interior face
         backward = (

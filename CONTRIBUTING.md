@@ -193,7 +193,10 @@ that gives the new one. Variable and parameter names cannot be deprecated yet.
   as `fixed_in`; a test then fails once the PyBaMM floor reaches it, naming the shim to
   remove. A given PyBaMM takes only one of a shim's two paths, so add a test that forces
   each path (e.g. by monkeypatching its detection, as in `tests/toolkit/test_compat.py`):
-  otherwise the other path is untested, and coverage falls below 100% in CI.
+  otherwise the other path is untested, and coverage falls below 100% in CI. The same
+  goes for any PyBaMM function or argument newer than the oldest supported release (the
+  floor in `pyproject.toml`), private helpers included: CI runs the tests on that release
+  too, so use it only with a fallback in `compat`, or raise the floor in the same PR.
 - Docstrings follow the [NumPy style](https://numpydoc.readthedocs.io/en/latest/format.html),
   and models provide PyBaMM's `default_*` properties.
 
@@ -315,12 +318,17 @@ such as `0.1.0a1` before 1.0.
 2. Set the new version in `pyproject.toml` (`version`) and in `CITATION.cff` (`version`
    and `date-released`). If the tests then fail because an alias reached its removal
    release, retire it (see [Renaming and deprecating](#renaming-and-deprecating)).
-3. Build the changelog: `uv run towncrier build --version <version>`. It writes the new
+3. Raise the PyBaMM floor in `pyproject.toml` (`pybamm>=...`) to the oldest PyBaMM release
+   of the last 3 months, and run `uv lock`. If a test then names a shim whose fix the
+   floor now has, remove that shim in the same change. In `.github/workflows/tests.yml`,
+   set the Python version of the job on the oldest PyBaMM to the newest one that release
+   supports.
+4. Build the changelog: `uv run towncrier build --version <version>`. It writes the new
    section into `CHANGELOG.md` and deletes the fragments; check it and edit if needed.
-4. The README is also the PyPI project page: keep its links absolute (relative links break
+5. The README is also the PyPI project page: keep its links absolute (relative links break
    there), and drop `--pre` from the installation commands at the first stable release.
-5. Commit, push, and wait for CI.
-6. Create a GitHub release with the tag `v<version>` (e.g. `v0.1.0a1`), mark pre-releases as
+6. Commit, push, and wait for CI.
+7. Create a GitHub release with the tag `v<version>` (e.g. `v0.1.0a1`), mark pre-releases as
    such, and paste the new changelog section as its notes.
 
 Publishing the release runs `.github/workflows/release.yml`: it checks that the tag matches
@@ -343,6 +351,8 @@ Every push and pull request runs, with [GitHub Actions](https://docs.github.com/
 - the pre-commit hooks;
 - the tests against the latest PyBaMM release: on Linux with every Python version PyBaMM
   supports, and on macOS and Windows with the oldest and newest;
+- the tests against the oldest supported PyBaMM release, the floor in `pyproject.toml`
+  (`pybamm>=...`), so that both ends of the supported range are tested;
 - coverage: every test, slow ones included, reported to
   [Codecov](https://codecov.io/gh/mmsg-warwick/PyTES) (configured in `codecov.yml`);
 - the example notebooks;

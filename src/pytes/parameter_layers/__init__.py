@@ -250,7 +250,7 @@ def swap(parameter_values, **layers):
 
     The set must already hold every name of each new layer's kind it holds, so that a swap
     replaces a layer and cannot add stray names. (This is the check that
-    ``ParameterValues.update(check_already_exists=True)`` made before PyBaMM deprecated it.)
+    ``ParameterValues.update(check_already_exists=True)`` made before PyBaMM removed it, in 26.12.)
     The set's ``"citations"`` gain the sources of the new layers. Those of the replaced
     layers stay, as another layer of the set may cite them too.
 

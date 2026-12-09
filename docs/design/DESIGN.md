@@ -516,8 +516,8 @@ chosen to stay readable with colour-vision deficiency:
 
 ### D16. Relationship with PyBaMM
 - Workarounds only in `compat`, each tagged with the upstream issue and removal condition.
-- Support PyBaMM releases from the last 3 months (CalVer). CI against the latest release is
-  blocking, against `main` non-blocking.
+- Support PyBaMM releases from the last 3 months (CalVer). CI against the latest and
+  the oldest supported release is blocking, against `main` non-blocking.
 - **Shims across the supported range** (proposed, for the maintainer's review; issue #45).
   A fix PyTES makes upstream reaches the oldest supported release only about 3 months
   after it is released, so a shim stays until then. To keep that cheap and its removal
@@ -537,6 +537,10 @@ chosen to stay readable with colour-vision deficiency:
     checks on a release that detection agrees with `fixed_in`.
   - **CI runs the oldest supported PyBaMM release as well as the latest**, both blocking,
     so both paths of every shim run on every pull request (issue #8, which this extends).
+    Implemented 2026-12-09, once the floor (26.9) was within the 3-month window: the job
+    installs the lowest release that `pybamm>=...` in `pyproject.toml` allows. Its first
+    run found that the second-order advection scheme (0.1.0a3 and 0.1.0a4) did not run on
+    26.9, as it called a private PyBaMM helper added in 26.10; fixed in the same change.
   - **At each PyTES release** the floor rises to the oldest PyBaMM release of the last 3
     months; the shims the test then names are removed in the same pull request.
   - **New upstream features** that PyTES uses (not fixes) follow the same pattern: PyTES
