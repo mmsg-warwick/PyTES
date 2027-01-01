@@ -11,8 +11,9 @@ license = "BSD-3-Clause"
 # The Python versions PyBaMM supports (CLAUDE.md: test them all)
 requires-python = ">=3.11,<3.16"
 dependencies = [
-  # 26.9 added pybamm.tree_map and pybamm.rebuild (used by pytes.compat.coupled)
-  "pybamm>=26.9",
+  # The PyBaMM release series of 3 calendar months before (DESIGN D16), raised at each
+  # PyTES release (CONTRIBUTING, Releasing)
+  "pybamm>=26.10",
   "numpy",
   # pytes.validation (also a PyBaMM dependency, declared as PyTES uses it directly)
   "scipy",

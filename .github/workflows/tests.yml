@@ -62,15 +62,25 @@ jobs:
       - uses: actions/checkout@v7
       - uses: astral-sh/setup-uv@v10.4.2
         with:
-          # The newest Python that the oldest PyBaMM supports (26.9: below 3.15)
+          # The newest Python that the oldest PyBaMM supports (26.10.0.0: below 3.15)
           python-version: "3.14"
       - run: uv sync
       # The lowest release that the requirement in pyproject.toml allows (e.g.
-      # "pybamm>=26.9" gives 26.9.0.0), with the solvers that release asks for
+      # "pybamm>=26.10" gives 26.10.0.0), with the solvers that release asks for.
+      # Without --reinstall-package, uv keeps the newer release that uv sync installed,
+      # as it already meets the requirement
       - run: >-
-          uv pip install --resolution lowest-direct
+          uv pip install --resolution lowest-direct --reinstall-package pybamm
           "$(grep -om1 'pybamm>=[0-9.]*' pyproject.toml)"
       - run: uv pip show pybamm pybammsolvers
+      # Fail if the release installed is not the floor, so the job cannot pass on another
+      - run: |
+          floor="$(grep -om1 'pybamm>=[0-9.]*' pyproject.toml | cut -d= -f2)"
+          installed="$(uv pip show pybamm | sed -n 's/^Version: //p')"
+          case "$installed" in
+            "$floor" | "$floor".*) echo "PyBaMM $installed is the floor ($floor)" ;;
+            *) echo "PyBaMM $installed is not the floor ($floor)"; exit 1 ;;
+          esac
       - run: uv run --no-sync pytest
 
   coverage:
