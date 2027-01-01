@@ -318,11 +318,13 @@ such as `0.1.0a1` before 1.0.
 2. Set the new version in `pyproject.toml` (`version`) and in `CITATION.cff` (`version`
    and `date-released`). If the tests then fail because an alias reached its removal
    release, retire it (see [Renaming and deprecating](#renaming-and-deprecating)).
-3. Raise the PyBaMM floor in `pyproject.toml` (`pybamm>=...`) to the oldest PyBaMM release
-   of the last 3 months, and run `uv lock`. If a test then names a shim whose fix the
-   floor now has, remove that shim in the same change. In `.github/workflows/tests.yml`,
-   set the Python version of the job on the oldest PyBaMM to the newest one that release
-   supports.
+3. Raise the PyBaMM floor in `pyproject.toml` (`pybamm>=...`) to the PyBaMM release series
+   of 3 calendar months before the current month, and run `uv lock`. PyBaMM versions are
+   `year.month`, so count months, not releases or days since a release date: in January
+   2027 the floor is 26.10, whether or not 27.1 is out. If a test then names a shim whose
+   fix the floor now has, remove that shim in the same change. In
+   `.github/workflows/tests.yml`, set the Python version of the job on the oldest PyBaMM to
+   the newest one that release supports.
 4. Build the changelog: `uv run towncrier build --version <version>`. It writes the new
    section into `CHANGELOG.md` and deletes the fragments; check it and edit if needed.
 5. The README is also the PyPI project page: keep its links absolute (relative links break

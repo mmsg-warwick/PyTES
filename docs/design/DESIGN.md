@@ -516,8 +516,12 @@ chosen to stay readable with colour-vision deficiency:
 
 ### D16. Relationship with PyBaMM
 - Workarounds only in `compat`, each tagged with the upstream issue and removal condition.
-- Support PyBaMM releases from the last 3 months (CalVer). CI against the latest and
-  the oldest supported release is blocking, against `main` non-blocking.
+- Support PyBaMM releases from the last 3 months, counted in calendar months against
+  PyBaMM's CalVer: the floor is the release series of the month 3 months before the
+  current one, whether or not the current month's release is out (26.9 in December 2026;
+  26.10 in January 2027, before 27.1 exists). It is neither a number of release series
+  nor a time since a release date. CI against the latest and the oldest supported release
+  is blocking, against `main` non-blocking.
 - **Shims across the supported range** (proposed, for the maintainer's review; issue #45).
   A fix PyTES makes upstream reaches the oldest supported release only about 3 months
   after it is released, so a shim stays until then. To keep that cheap and its removal
@@ -541,8 +545,9 @@ chosen to stay readable with colour-vision deficiency:
     installs the lowest release that `pybamm>=...` in `pyproject.toml` allows. Its first
     run found that the second-order advection scheme (0.1.0a3 and 0.1.0a4) did not run on
     26.9, as it called a private PyBaMM helper added in 26.10; fixed in the same change.
-  - **At each PyTES release** the floor rises to the oldest PyBaMM release of the last 3
-    months; the shims the test then names are removed in the same pull request.
+  - **At each PyTES release** the floor rises to the PyBaMM release series of 3 calendar
+    months before (as above: 26.10 for a release made in January 2027); the shims the
+    test then names are removed in the same pull request.
   - **New upstream features** that PyTES uses (not fixes) follow the same pattern: PyTES
     uses them where available, without raising the floor, and falls back on older PyBaMM.
     For example, the plot-style hook (#43): an entry point that an older PyBaMM does not

@@ -73,5 +73,8 @@ tanks, thermochemical storage, system-level models (heat pump, building).
 - Supported Python: every version PyBaMM supports, tested in CI (`.github/workflows/tests.yml`).
   Linux is the reference platform (every version, coverage, notebooks); macOS and Windows run
   the oldest and newest version.
-- Supported PyBaMM: releases of the last 3 months (CalVer). CI against the latest and
-  the oldest supported release is blocking; CI against PyBaMM `main` is non-blocking.
+- Supported PyBaMM: releases of the last 3 months, counted in calendar months against
+  PyBaMM's CalVer from the current month, not from release dates: the floor is 26.9 in
+  December 2026 and 26.10 in January 2027, whether or not 27.1 is out. CI against the
+  latest and the oldest supported release is blocking; CI against PyBaMM `main` is
+  non-blocking.
