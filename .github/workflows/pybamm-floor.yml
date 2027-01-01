@@ -1,0 +1,71 @@
+# The PyBaMM floor (DESIGN D16, CONTRIBUTING.md): PyTES supports the PyBaMM releases of
+# the last 3 months, counted in calendar months against PyBaMM's year.month versions. On
+# the first of each month this opens a pull request that raises the floor in
+# pyproject.toml and uv.lock to the start of that window, with its changelog fragment.
+# It does nothing if the floor is already there, or if the pull request's branch exists.
+name: PyBaMM floor
+
+on:
+  schedule:
+    - cron: "0 5 1 * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pull-requests: write
+  # To start the tests on the new branch (see the last step)
+  actions: write
+
+jobs:
+  raise:
+    name: Raise the PyBaMM floor
+    # Not on forks
+    if: github.repository == 'mmsg-warwick/PyTES'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: astral-sh/setup-uv@v10.4.2
+      - id: floor
+        run: python3 .github/scripts/pybamm_floor.py
+      - name: Open the pull request
+        if: steps.floor.outputs.changed == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          FLOOR: ${{ steps.floor.outputs.floor }}
+          PREVIOUS: ${{ steps.floor.outputs.previous }}
+        run: |
+          branch="pybamm-floor-$FLOOR"
+          if git ls-remote --exit-code --heads origin "$branch" > /dev/null; then
+            echo "Branch $branch exists already: nothing to do"
+            exit 0
+          fi
+          # The script changes the requirement in uv.lock by hand, to leave the rest of
+          # the lock alone; lock again only if uv disagrees with the result
+          uv lock --check || uv lock
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git switch -c "$branch"
+          git commit -am "Raise the PyBaMM floor to $FLOOR"
+          git push origin "$branch"
+
+          url="$(gh pr create --base main --head "$branch" \
+            --title "Raise the PyBaMM floor to $FLOOR" \
+            --body "$(sed -e "s/@FLOOR@/$FLOOR/g" -e "s/@PREVIOUS@/$PREVIOUS/g" \
+              .github/pybamm_floor_pull_request.md)")"
+          echo "$url"
+
+          # The fragment is named after the pull request, so it comes second. It replaces
+          # the fragment of an earlier raise that is not released yet: the changelog of a
+          # release then names one floor
+          { grep -ls "^PyTES now requires PyBaMM " changelog.d/*.breaking*.md || true; } \
+            | xargs -r git rm -q
+          fragment="changelog.d/${url##*/}.breaking.md"
+          echo "PyTES now requires PyBaMM $FLOOR or later: it supports the PyBaMM releases of the last 3 months, and earlier ones have left that window. Upgrade with \`pip install --upgrade pybamm\`." > "$fragment"
+          git add "$fragment"
+          git commit -m "Add the changelog fragment"
+          git push origin "$branch"
+
+          # A pull request opened with the workflow's token does not start other
+          # workflows, so start the tests on the branch: their results show on the pull
+          # request, all but the changelog check, which only runs on pull request events
+          gh workflow run tests.yml --ref "$branch"

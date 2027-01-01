@@ -545,9 +545,12 @@ chosen to stay readable with colour-vision deficiency:
     installs the lowest release that `pybamm>=...` in `pyproject.toml` allows. Its first
     run found that the second-order advection scheme (0.1.0a3 and 0.1.0a4) did not run on
     26.9, as it called a private PyBaMM helper added in 26.10; fixed in the same change.
-  - **At each PyTES release** the floor rises to the PyBaMM release series of 3 calendar
-    months before (as above: 26.10 for a release made in January 2027); the shims the
-    test then names are removed in the same pull request.
+  - **On the first of each month** a workflow (`.github/workflows/pybamm-floor.yml`) opens
+    a pull request that raises the floor to the PyBaMM release series of 3 calendar months
+    before (as above: 26.10 in January 2027), or to the next series if PyBaMM released
+    none in that month; the shims the test then names are removed in the same pull
+    request. So the floor follows the window between PyTES releases too (decided
+    2027-01-01; before, it rose at each PyTES release).
   - **New upstream features** that PyTES uses (not fixes) follow the same pattern: PyTES
     uses them where available, without raising the floor, and falls back on older PyBaMM.
     For example, the plot-style hook (#43): an entry point that an older PyBaMM does not
