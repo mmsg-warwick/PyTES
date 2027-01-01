@@ -4,12 +4,13 @@ Workarounds for PyBaMM behaviour that PyTES depends on.
 Every workaround lives here, never in a model or submodel. Each one names the upstream issue
 it works around and the condition under which it can be removed.
 
-PyTES supports the PyBaMM releases of the last 3 months, so a shim stays until the oldest of
-them has the fix (DESIGN D16). Meanwhile each shim detects the fix, by a new argument or a
-tiny probe of the behaviour (never by the version number), and uses PyBaMM's code where it
-exists, with the same results. :data:`SHIMS` records each one, with the release that fixes
-it once known; a test fails when the PyBaMM floor in ``pyproject.toml`` reaches that
-release, naming the shim to remove.
+PyTES supports the PyBaMM releases of the last 3 months, counted in calendar months against
+PyBaMM's ``year.month`` versions (in January 2027, from 26.10), so a shim stays until the
+oldest of them has the fix (DESIGN D16). Meanwhile each shim detects the fix, by a new
+argument or a tiny probe of the behaviour (never by the version number), and uses PyBaMM's
+code where it exists, with the same results. :data:`SHIMS` records each one, with the
+release that fixes it once known; a test fails when the PyBaMM floor in ``pyproject.toml``
+reaches that release, naming the shim to remove.
 """
 
 from collections.abc import Callable
